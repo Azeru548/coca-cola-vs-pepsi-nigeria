@@ -11,7 +11,7 @@ Writes  media/voice.mp3      full narration, one take
 Uses edge-tts (Microsoft neural voices). en-NG is tried first so the read sounds Nigerian,
 with en-US as a fallback if that voice is unavailable.
 """
-import asyncio, json, os, sys
+import asyncio, json, os, sys, traceback
 
 try:
     import edge_tts
@@ -22,41 +22,53 @@ SCRIPT = "work/voice/script.txt"
 OUT_MP3 = "media/voice.mp3"
 OUT_WORDS = "media/words.json"
 REPORT = "work/voice/report.txt"
-VOICES = ["en-NG-AbeoNeural", "en-NG-EzinneNeural", "en-US-AndrewNeural"]
+VOICES = ["en-NG-AbeoNeural", "en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural"]
 
 RATE = "+6%"
 
 
 async def synth(text, voice):
-    com = edge_tts.Communicate(text, voice, rate=RATE)
+    try:
+        com = edge_tts.Communicate(text, voice, rate=RATE, boundary="WordBoundary")
+    except TypeError:
+        com = edge_tts.Communicate(text, voice, rate=RATE)
     audio = bytearray()
     words = []
+    kinds = {}
     async for chunk in com.stream():
-        if chunk["type"] == "audio":
+        t = chunk.get("type")
+        kinds[t] = kinds.get(t, 0) + 1
+        if t == "audio":
             audio.extend(chunk["data"])
-        elif chunk["type"] == "WordBoundary":
+        elif t in ("WordBoundary", "SentenceBoundary"):
             t0 = chunk["offset"] / 1e7
-            t1 = (chunk["offset"] + chunk["duration"]) / 1e7
-            words.append([round(t0, 3), round(t1, 3), chunk["text"]])
+            dur = chunk.get("duration", 0) / 1e7
+            words.append([round(t0, 3), round(t0 + dur, 3), chunk["text"]])
+    print("  voice=%s kinds=%s audio=%d bytes words=%d" % (voice, kinds, len(audio), len(words)))
     return bytes(audio), words
 
 
 async def main():
+    print("edge-tts", getattr(edge_tts, "__version__", "?"))
     text = open(SCRIPT, encoding="utf-8").read().strip()
     if not text:
         sys.exit("work/voice/script.txt is empty")
     last = None
-    for voice in VOICES:
+    voice = None
+    audio = words = None
+    for v in VOICES:
         try:
-            audio, words = await synth(text, voice)
+            a, w = await synth(text, v)
         except Exception as e:  # noqa: BLE001
             last = e
-            print("voice failed:", voice, e)
+            print("voice failed:", v, repr(e))
+            traceback.print_exc()
             continue
-        if audio and words:
+        if a and w:
+            voice, audio, words = v, a, w
             break
-        last = RuntimeError("empty audio from " + voice)
-    else:
+        last = RuntimeError("empty result from %s (audio=%d, words=%d)" % (v, len(a), len(w)))
+    if not voice:
         sys.exit("no voice worked: %s" % last)
 
     os.makedirs("media", exist_ok=True)
