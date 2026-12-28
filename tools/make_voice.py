@@ -28,7 +28,7 @@ OUT_WORDS = "media/words.json"
 REPORT = "work/voice/report.txt"
 VOICES = ["en-NG-AbeoNeural", "en-US-AndrewNeural", "en-US-BrianNeural", "en-GB-RyanNeural"]
 
-RATE = "+10%"
+RATE = "+4%"
 SR = 24000
 MAX_GAP = 0.30   # any pause longer than this gets cut
 KEEP = 0.20      # to this length
