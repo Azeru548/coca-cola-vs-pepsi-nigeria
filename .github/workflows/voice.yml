@@ -24,8 +24,10 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Install edge-tts
-        run: pip install -q edge-tts
+      - name: Install edge-tts and ffmpeg
+        run: |
+          pip install -q edge-tts
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
 
       - name: Generate narration and word timings
         run: python3 tools/make_voice.py

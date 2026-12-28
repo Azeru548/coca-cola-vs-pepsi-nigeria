@@ -61,9 +61,13 @@ def tighten(audio, words):
     """Cut silences longer than MAX_GAP between words, and shift every word time to match."""
     if not words:
         return audio, words
-    dec = subprocess.run(
-        ["ffmpeg", "-v", "error", "-i", "pipe:0", "-ac", "1", "-ar", str(SR), "-f", "s16le", "pipe:1"],
-        input=audio, capture_output=True)
+    try:
+        dec = subprocess.run(
+            ["ffmpeg", "-v", "error", "-i", "pipe:0", "-ac", "1", "-ar", str(SR), "-f", "s16le", "pipe:1"],
+            input=audio, capture_output=True)
+    except OSError as e:
+        print("tighten: ffmpeg missing (%s), keeping the original track" % e)
+        return audio, words
     if dec.returncode != 0 or not dec.stdout:
         print("tighten: decode failed, keeping the original track")
         return audio, words
