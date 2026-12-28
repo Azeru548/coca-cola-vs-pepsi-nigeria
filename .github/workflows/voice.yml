@@ -1,0 +1,39 @@
+name: voice
+
+# Reads work/voice/script.txt, generates media/voice.mp3 and media/words.json
+# (word-level timings), and commits both. Run it again after any script edit.
+
+on:
+  push:
+    paths:
+      - 'work/voice/script.txt'
+      - 'tools/make_voice.py'
+      - '.github/workflows/voice.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install edge-tts
+        run: pip install -q edge-tts
+
+      - name: Generate narration and word timings
+        run: python3 tools/make_voice.py
+
+      - name: Commit the narration
+        run: |
+          git config user.name "recut-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add media/voice.mp3 media/words.json work/voice/report.txt
+          git commit -m "Regenerate narration and word timings" || echo "nothing to commit"
+          git push
