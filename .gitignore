@@ -1,0 +1,20 @@
+# large binaries and generated files stay in the cloud workspace
+work/ref.mp4
+work/ref_breakdown/
+work/ref_analysis/
+work/video/final.mp4
+work/video/draft.mp4
+work/video/mix_raw.mp4
+work/video/final_master.mp4
+work/video/voiceover.wav
+work/video/voiceover_raw.mp3
+work/video/timing.js
+work/video/stems/
+work/video/sfx/
+work/video/assets/
+work/video/stills/
+work/video/final_qa.jpg
+work/storyboard/fonts/
+work/storyboard/stills/
+reference/
+__pycache__/

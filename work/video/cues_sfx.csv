@@ -1,0 +1,12 @@
+time,file,gain_db,fade_ms,note
+0.95,sfx/whoosh2.wav,-12,25,shelf card in
+3.84,sfx/whoosh1.wav,-7,25,wipe to indigo
+7.88,sfx/whoosh2.wav,-7,25,wipe to yellow
+10.90,sfx/riser.wav,-5,25,wipe to deep indigo + price war
+14.30,sfx/whoosh1.wav,-11,20,price card swap
+16.82,sfx/whoosh2.wav,-7,25,wipe to mint
+22.42,sfx/whoosh_low.wav,-6,25,wipe to orange
+27.46,sfx/click.wav,-6,20,fine reveal
+29.90,sfx/whoosh1.wav,-7,25,wipe to light blue
+34.61,sfx/whoosh2.wav,-9,20,pepsi row in
+36.07,sfx/whoosh_low.wav,-6,25,wipe to end card
