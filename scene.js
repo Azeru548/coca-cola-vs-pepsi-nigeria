@@ -30,7 +30,7 @@
   const io = x => { x = clamp(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
   const back = x => { x = clamp(x); const s = 1.70158; return 1 + (s + 1) * Math.pow(x - 1, 3) + s * Math.pow(x - 1, 2); };
   const seg = (t, a, d = .45) => ease((t - a) / d);
-  const pop = (t, a, d = .55) => back((t - a) / d);
+  const pop = (t, a, d = .55) => (t <= a ? 0 : back((t - a) / d));
   const bob = (t, k = 1) => Math.sin(t * 1.7 * k) * 1;
 
   // ---------------------------------------------------------------- drawing kit
@@ -156,7 +156,7 @@
     c.restore();
   }
   function chip(x, y, label, bg, fg, p = 1, size = 40) {
-    if (p <= 0) return;
+    if (p <= .02) return;
     c.save(); c.translate(x, y); const s = .82 + .18 * Math.min(1, p); c.scale(s, s); c.globalAlpha = clamp(p * 1.4);
     const w = measure(label, size, 600) + 72, h = size * 1.85;
     box(0, 0, w, h, h / 2, bg, 20);
@@ -188,7 +188,7 @@
     const g = c.createLinearGradient(-w / 2, 0, w / 2, 0);
     g.addColorStop(0, 'rgba(255,255,255,.92)'); g.addColorStop(.3, fill); g.addColorStop(.78, fill); g.addColorStop(1, 'rgba(255,255,255,.72)');
     c.fillStyle = g; c.fill();
-    c.strokeStyle = 'rgba(255,255,255,.9)'; c.lineWidth = 4; c.stroke();
+    c.strokeStyle = 'rgba(24,18,60,.28)'; c.lineWidth = 5; c.stroke();
     if (label && h > 120) {
       const lh = Math.min(h * .26, w * .9);
       c.fillStyle = 'rgba(255,255,255,.92)';
@@ -378,7 +378,7 @@
     const f = pop(t, a2 + .15);
     if (f > 0) {
       const w = 250;
-      group(1410, 986 + 60 * (1 - f), -.03, 1, () => {
+      group(1410, 946 + 60 * (1 - f), -.03, 1, () => {
         box(0, 0, w, 92, 46, '#fff', 26);
         imgFit(I.flag, -w / 2 + 66, 0, 84, 56);
         txt('nigeria', 34, 2, 38, INK, 600);
@@ -419,7 +419,8 @@
       }));
     }
     const pin2 = pop(t, a8);
-    if (pin2 > 0) {
+    const tagOut = 1 - seg(t, a9 - .15, .3);
+    if (pin2 > 0 && tagOut > 0) {
       const tags = [
         [1140, 330, '-.09', '₦120', '#ffffff', INK],
         [1500, 280, '.07', '₦100', '#f5c965', INK],
@@ -427,8 +428,8 @@
         [1660, 600, '-.08', '₦100', '#e76232', '#fff']
       ];
       tags.forEach(([x, y, r, label, bg, fg], i) => {
-        const sc = pop(t, a8 + i * .11);
-        if (sc > 0) group(x, y + bob(t, 1 + i * .2) * 6, r, sc, () => tagShape(label, bg, fg, 300, 150));
+        const sc = pop(t, a8 + i * .11) * tagOut;
+        if (sc > 0.02) group(x, y + bob(t, 1 + i * .2) * 6, r, sc, () => tagShape(label, bg, fg, 300, 150));
       });
     }
     const sp = pop(t, a9);
@@ -466,15 +467,15 @@
     }
     const p1 = pop(t, a10 + .05);
     if (p1 > 0) {
-      photoAt('plant', 1240, 520 + bob(t) * 2, 470, 560, -.04, .06 * Math.sin(t), .78 + .22 * p1, 1.06);
+      photoAt('plant', 1250, 520 + bob(t) * 2, 470, 560, -.04, .06 * Math.sin(t), .78 + .22 * p1, 1.06);
       if (t > a11) {
-        group(1240, 560, 0, 1, () => {
+        group(1250, 560, 0, 1, () => {
           box(0, 0, 330, 96, 48, '#ffffff', 30);
           txt('1951 · nbc begins', 0, 2, 34, INK, 600);
         });
       }
-      c.fillStyle = INK; c.beginPath(); c.arc(1240, 892, 26 * Math.min(1, p1), 0, 7); c.fill();
-      txt('1951', 1240, 966, 54, INK, 700);
+      c.fillStyle = INK; c.beginPath(); c.arc(1250, 892, 26 * Math.min(1, p1), 0, 7); c.fill();
+      txt('1951', 1250, 966, 54, INK, 700);
     }
     if (t > a12) {
       const p2 = pop(t, a12);
@@ -486,12 +487,12 @@
     }
     const mp = pop(t, a10 + .3);
     if (mp > 0) {
-      group(1050, 232, 0, mp, () => {
+      group(1720, 214, 0, mp * .9, () => {
         c.save(); c.shadowColor = 'rgba(20,10,40,.2)'; c.shadowBlur = 30; c.shadowOffsetY = 14;
-        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, 118, 0, Math.PI * 2); c.fill(); c.restore();
-        c.save(); c.beginPath(); c.arc(0, 0, 108, 0, Math.PI * 2); c.clip();
-        contain(c, I.map, 0, -28, 300, 300); c.restore();
-        txt('nigeria', 0, 88, 32, INK, 700);
+        c.fillStyle = '#ffffff'; c.beginPath(); c.arc(0, 0, 112, 0, Math.PI * 2); c.fill(); c.restore();
+        c.save(); c.beginPath(); c.arc(0, 0, 102, 0, Math.PI * 2); c.clip();
+        contain(c, I.map, 0, -26, 290, 290); c.restore();
+        txt('nigeria', 0, 82, 30, INK, 700);
       });
     }
   }
@@ -501,44 +502,48 @@
     const a = n => P[s.p + n].t;
     const a13 = a(0), a14 = a(1), a15 = a(2), a16 = a(3);
     halo(1410, 500, 420, 'rgba(255,255,255,.12)');
-    // a shelf the newcomer has to climb on to
-    const pin = seg(t, a13, .6);
-    if (pin > 0) {
+    // phase 1: the shelf and the newcomer who wants a place on it
+    const out1 = 1 - seg(t, a14 - .15, .35);
+    if (out1 > 0) {
+      const pin = seg(t, a13, .6) * out1;
       c.save(); c.globalAlpha = .55 * pin; c.strokeStyle = '#ffffff'; c.lineWidth = 10; c.lineCap = 'round';
       c.beginPath(); c.moveTo(1040, 800); c.lineTo(1820, 800); c.stroke();
       for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(1090 + i * 200, 800); c.lineTo(1090 + i * 200, 880); c.stroke(); }
       c.restore();
-    }
-    const np = pop(t, a13);
-    if (np > 0) {
-      const rise = ease((t - a14) / .7);
-      group(1400, 770 - 250 * rise, -.03, .8 + .2 * np, () => {
-        flat(0, 0, 340, 200, 34, '#ffffff', 0, () => {
-          txt('new brand', 0, -30, 46, INK, 700);
-          txt('wants this shelf', 0, 32, 30, '#7b739b', 500);
+      const np = pop(t, a13) * out1;
+      if (np > 0) {
+        const rise = ease((t - a14) / .7);
+        group(1400, 720 - 240 * rise, -.03, (.8 + .2 * np) * Math.max(.5, out1), () => {
+          flat(0, 0, 340, 200, 34, '#ffffff', 0, () => {
+            txt('new brand', 0, -30, 46, INK, 700);
+            txt('wants this shelf', 0, 32, 30, '#7b739b', 500);
+          });
         });
-      });
+      }
     }
+    // phase 2: the price point is the door in
+    const out2 = 1 - seg(t, a15 - .15, .35);
     const hp = pop(t, a14);
-    if (hp > 0) {
-      halo(1420, 430, 150, 'rgba(255,255,255,.16)');
-      group(1420, 430, 0, hp, () => {
+    if (hp > 0 && out2 > 0) {
+      halo(1420, 430, 150 + 30 * Math.sin(t * 3), 'rgba(255,255,255,.14)');
+      group(1420, 430, 0, hp * out2, () => {
         c.save(); c.strokeStyle = '#f5c965'; c.lineWidth = 12; c.beginPath(); c.arc(0, 0, 150, 0, 7); c.stroke();
         c.beginPath(); c.arc(0, 0, 104, 0, 7); c.stroke(); c.restore();
         txt('₦100', 0, 4, 104, '#ffffff', 700);
       });
-      chip(1420, 620, 'the price point', '#f5c965', INK, seg(t, a14 + .3, .4), 40);
-      arrow(1060, 430, 1250, 430, seg(t, a14 + .2, .5), '#f5c965', 14);
+      chip(1420, 630, 'the price point', '#f5c965', INK, seg(t, a14 + .3, .4) * out2, 40);
+      arrow(1060, 430, 1230, 430, seg(t, a14 + .2, .5) * out2, '#f5c965', 14);
     }
+    // phase 3: and then the war is move, answer, move, answer
     if (t > a15) {
       const w = pop(t, a15);
-      discAt(1230, 380, 120, 'logocoke', 'contain', .8 + .2 * w);
-      discAt(1620, 380, 120, 'pepsi', 'cover', .8 + .2 * w);
+      discAt(1230, 430, 122, 'logocoke', 'contain', .8 + .2 * w);
+      discAt(1620, 430, 122, 'pepsi', 'cover', .8 + .2 * w);
       const p = seg(t, a16, .5);
-      arrow(1370, 330, 1480, 330, p, '#f5c965', 14);
-      arrow(1480, 470, 1370, 470, seg(t, a16 + .35, .5), '#a9dcc8', 14);
-      chip(1425, 266, 'move', '#f5c965', INK, seg(t, a16 + .1, .4), 36);
-      chip(1425, 546, 'answer', '#a9dcc8', INK, seg(t, a16 + .45, .4), 36);
+      arrow(1385, 384, 1470, 384, p, '#f5c965', 14);
+      arrow(1470, 478, 1385, 478, seg(t, a16 + .35, .5), '#a9dcc8', 14);
+      chip(1426, 322, 'move', '#f5c965', INK, seg(t, a16 + .1, .4), 36);
+      chip(1426, 546, 'answer', '#a9dcc8', INK, seg(t, a16 + .45, .4), 36);
     }
   }
 
@@ -579,11 +584,15 @@
       const shrink = ease((t - a20 - .35) / .9);
       const cl = 50 - 15 * shrink;
       const hpx = cl * 11.5 * Math.min(1, show);
+      // ghost of the old 50 cl bottle beside the shrinking one
+      c.save(); c.globalAlpha = .45 * Math.min(1, show);
+      petBottle(1210, 880, 190, 50 * 11.5, 'rgba(255,255,255,.95)', '');
+      c.restore();
       c.save(); c.globalAlpha = .28; c.strokeStyle = '#ffffff'; c.lineWidth = 8;
       c.setLineDash([16, 16]);
-      c.beginPath(); c.moveTo(1330, 880 - 50 * 11.5); c.lineTo(1620, 880 - 50 * 11.5); c.stroke(); c.restore();
-      petBottle(1400, 880, 220, hpx, 'rgba(255,255,255,.9)', '');
-      txt(Math.round(cl) + ' cl', 1400, 880 - hpx - 62, 82, '#ffffff', 700);
+      c.beginPath(); c.moveTo(1330, 880 - 50 * 11.5); c.lineTo(1640, 880 - 50 * 11.5); c.stroke(); c.restore();
+      petBottle(1490, 880, 220, hpx, 'rgba(255,255,255,.95)', '');
+      txt(Math.round(cl) + ' cl', 1490, 880 - hpx - 62, 82, '#ffffff', 700);
       chip(1400, 962, 'for the same ₦100', '#f5c965', INK, seg(t, a21, .4), 38);
     }
   }
@@ -602,20 +611,20 @@
       const grow = ease((t - a22 - .2) / .8);
       const cl = 35 + 15 * grow;
       const hC = cl * per * .92 * Math.min(1, g1);
-      column(1190, base, 200, hC, 'rgba(255,255,255,.5)', '#1d3a30');
+      column(1190, base, 190, hC, 'rgba(255,255,255,.82)', '#1d3a30');
       txt(Math.round(cl) + ' cl', 1190, base - hC - 48, 56, '#1d3a30', 700);
-      chip(1190, base + 74, 'coke · sept 2019 · ₦100', '#ffffff', '#1d3a30', g1, 32);
+      chip(1150, base + 74, 'coke · sept 2019', '#ffffff', '#1d3a30', g1, 32);
     }
     const g2 = pop(t, a24);
     if (g2 > 0) {
       const shrink = ease((t - a24 - .25) / .9);
       const cl = 60 - 10 * shrink;
       const hP = cl * per * .92 * Math.min(1, g2);
-      column(1600, base, 200, hP, 'rgba(255,255,255,.5)', '#1d3a30');
-      txt(Math.round(cl) + ' cl', 1600, base - hP - 48, 56, '#1d3a30', 700);
-      chip(1600, base + 74, 'pepsi · 2020 · ₦100', '#ffffff', '#1d3a30', g2, 32);
+      column(1610, base, 190, hP, 'rgba(255,255,255,.82)', '#1d3a30');
+      txt(Math.round(cl) + ' cl', 1610, base - hP - 48, 56, '#1d3a30', 700);
+      chip(1660, base + 74, 'pepsi · 2020', '#ffffff', '#1d3a30', g2, 32);
     }
-    if (t > a23) chip(1400, 196, 'both settle at 50 cl for ₦100', '#1d3a30', '#ffffff', seg(t, a23 + .2, .4), 36);
+    if (t > a25) chip(1400, 196, 'both settle at 50 cl for ₦100', '#1d3a30', '#ffffff', seg(t, a25 + .1, .4), 36);
   }
 
   // --- 7 · what ₦100 actually buys: price per litre
@@ -631,23 +640,23 @@
     }
     const p1 = pop(t, a27);
     if (p1 > 0) {
-      group(1210, 600, -.02, .8 + .2 * p1, () => flat(0, 0, 400, 470, 44, '#ffffff', 0, (w, h) => {
-        petBottle(-84, 150, 130, 300, 'rgba(86,66,200,.85)', '50 cl');
-        petBottle(84, 150, 130, 300, 'rgba(86,66,200,.85)', '50 cl');
-        txt('= 1 litre', 0, 40, 34, '#8b83a8', 600);
-        txt('₦200 / L', 0, 152, 62, INK, 700);
+      group(1210, 610, -.02, .8 + .2 * p1, () => flat(0, 0, 400, 470, 44, '#ffffff', 0, (w, h) => {
+        petBottle(-88, 56, 122, 250, 'rgba(86,66,200,.85)', '50 cl');
+        petBottle(88, 56, 122, 250, 'rgba(86,66,200,.85)', '50 cl');
+        txt('= 1 litre', 0, 112, 34, '#8b83a8', 600);
+        txt('₦200 / L', 0, 178, 58, INK, 700);
       }));
     }
     const p2 = pop(t, a28);
     if (p2 > 0) {
       const hi = seg(t, a29, .45);
-      group(1640, 600, .02, .8 + .2 * p2, () => flat(0, 0, 400, 470, 44, hi > .5 ? '#f5c965' : '#ffffff', 0, (w, h) => {
-        petBottle(0, 150, 150, 370, 'rgba(86,66,200,.85)', '60 cl');
-        txt('100 ÷ 0.6 litres', 0, 30, 30, '#6b638c', 600);
-        txt('₦167 / L', 0, 152, 62, INK, 700);
+      group(1640, 610, .02, .8 + .2 * p2, () => flat(0, 0, 400, 470, 44, hi > .5 ? '#f5c965' : '#ffffff', 0, (w, h) => {
+        petBottle(0, 56, 138, 290, 'rgba(86,66,200,.85)', '60 cl');
+        txt('100 ÷ 0.6 litres', 0, 112, 30, '#6b638c', 600);
+        txt('₦167 / L', 0, 178, 58, INK, 700);
       }));
     }
-    if (t > a29) chip(1410, 962, 'more liquid for the same coin wins the shelf', '#f5c965', INK, seg(t, a29 + .2, .4), 36);
+    if (t > a29) chip(1410, 966, 'more liquid for the same coin wins the shelf', '#f5c965', INK, seg(t, a29 + .2, .4), 36);
   }
 
   // --- 8 · attack from below: Bigi and Big Cola
@@ -664,12 +673,14 @@
     }
     if (t > a31) {
       const r = pop(t, a31);
-      group(1180, 700 + 250 * (1 - r), -.045, 1, () => photo('hawker', 330, 450, .3 * Math.sin(t * 1.2), 1.05, .5, .45));
-      group(1700, 700 + 250 * (1 - r), .04, 1, () => photo('shop', 280, 380, -.3 * Math.sin(t * 1.2), 1.1, .42, .45));
+      const lay = seg(t, a32, .45);          // the value brands push the giants to the sides
+      const hx = 1180 - 130 * lay, sx = 1700 + 90 * lay, sy = 700 + 40 * lay;
+      group(hx, 700 + 250 * (1 - r) + 40 * lay, -.045, 1 - .2 * lay, () => photo('hawker', 330, 450, .3 * Math.sin(t * 1.2), 1.05, .5, .45));
+      group(sx, 700 + 250 * (1 - r) + 40 * lay, .04, 1 - .22 * lay, () => photo('shop', 280, 380, -.3 * Math.sin(t * 1.2), 1.1, .42, .45));
     }
     const p = pop(t, a32);
     if (p > 0) {
-      group(1420, 560, -.02, .8 + .2 * p, () => photo('bigcola', 520, 350, .08 * Math.sin(t * 1.1), 1.05));
+      group(1420, 520, -.02, .8 + .2 * p, () => photo('bigcola', 500, 340, .08 * Math.sin(t * 1.1), 1.05));
       chip(1420, 760, 'bigi & big cola: bigger, cheaper', '#ffffff', INK, seg(t, a32 + .2, .4), 34);
     }
   }
@@ -896,9 +907,18 @@
     }
     let sec = SECTIONS[0];
     for (const s of SECTIONS) if (s.t - .46 <= t) sec = s;
+    // a small camera punch on every phrase so the frame never sits completely still
+    let punch = 0;
+    for (let k = 0; k < P.length; k++) {
+      const d = (t - P[k].t) / .32;
+      if (d >= 0 && d < 1) punch = Math.max(punch, 1 - d);
+    }
+    const z = 1 + .022 * ease(punch) + .004 * Math.sin(t * 1.6);
+    c.save(); c.translate(960, 540); c.scale(z, z); c.translate(-960, -540);
     if (sec.act) sec.act(t, sec);
     drawCaption(t, sec);
     drawPill(t, sec);
+    c.restore();
     c.restore();
   }
 
@@ -1100,7 +1120,9 @@
     phrases: P.length,
     matched: P.filter(p => p.wt && p.wt[0] != null).length,
     total: +TOTAL.toFixed(2),
-    speechEnd: +END_T.toFixed(2)
+    speechEnd: +END_T.toFixed(2),
+    sections: SECTIONS.map(s => [+s.p, +s.t.toFixed(1)]),
+    starts: P.map(p => +p.t.toFixed(1))
   });
   boot();
 })();
