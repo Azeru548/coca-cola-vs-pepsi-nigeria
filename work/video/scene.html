@@ -1,0 +1,497 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<meta name="recut-duration" content="38.92">
+<title>Coca-Cola vs Pepsi — Nigeria | motion film v2</title>
+<style>
+@font-face{font-family:Poppins;src:url(../storyboard/fonts/Poppins-Regular.ttf);font-weight:400}
+@font-face{font-family:Poppins;src:url(../storyboard/fonts/Poppins-Medium.ttf);font-weight:500}
+@font-face{font-family:Poppins;src:url(../storyboard/fonts/Poppins-SemiBold.ttf);font-weight:600}
+:root{
+  --ease-out:cubic-bezier(.16,1,.3,1);
+  --ease-in-out:cubic-bezier(.83,0,.17,1);
+  --ink:#444040; --light:#F5F3F4;
+  --peach:#F8CA9D; --indigo:#413BBB; --deep:#382DA8; --yellow:#F3C867;
+  --mint:#A9DCC8; --orange:#E96935; --blue:#B3D1E3; --peachEnd:#F2BE9E;
+  --red:#D1272F; --pepsib:#1E4FBF;
+}
+*{margin:0;box-sizing:border-box}
+html,body{width:1920px;height:1080px;overflow:hidden;background:var(--peach);
+  font-family:Poppins,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased}
+img{display:block}
+
+/* ---------- section grounds: circle wipe ---------- */
+.sec{position:absolute;inset:0;clip-path:circle(0% at 50% 54%);
+  animation:wipe .62s var(--ease-in-out) var(--at) forwards}
+.s1{clip-path:circle(200% at 50% 54%);animation:none}
+.s7{animation-duration:.8s}
+@keyframes wipe{to{clip-path:circle(155% at 50% 54%)}}
+.s1{background:var(--peach)} .s2a{background:var(--indigo)}
+.s2b{background:var(--yellow)} .s3{background:var(--deep)}
+.s4{background:var(--mint)} .s5{background:var(--orange)}
+.s6{background:var(--blue)} .s7{background:var(--peachEnd)}
+
+/* ---------- left kinetic phrase ---------- */
+.line{position:absolute;left:146px;top:47%;transform:translateY(-50%);width:750px;
+  font-size:84px;line-height:1.14;letter-spacing:-.035em;font-weight:500;color:var(--ink);
+  animation:fadeout .35s ease-out var(--out) forwards}
+.s2a .line,.s3 .line,.s5 .line{color:var(--light)}
+.w{display:inline-block;opacity:0;margin-right:.22em}
+.w.k{font-weight:600}
+@keyframes on{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes dim{to{opacity:.36}}
+@keyframes fadeout{to{opacity:0}}
+
+/* ---------- right object stage ---------- */
+.obj{position:absolute;left:1400px;top:545px;opacity:0;
+  animation:enter .5s var(--ease-out) var(--in) forwards}
+.obj.out{animation:enter .5s var(--ease-out) var(--in) forwards, objOut .3s ease-out var(--outat) forwards}
+@keyframes enter{from{opacity:0;transform:translate(-50%,-45%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+@keyframes objOut{to{opacity:0}}
+.drift{animation:drift 8s ease-in-out var(--in) both}
+@keyframes drift{0%{transform:scale(.985) rotate(-.4deg)}100%{transform:scale(1.025) rotate(.6deg)}}
+
+.card{background:linear-gradient(160deg,#ffffff 0%,#fcfbfa 55%,#f2efeb 100%);border-radius:56px;position:relative;
+  box-shadow:0 55px 85px -22px rgba(40,25,10,.42),0 22px 34px -14px rgba(40,25,10,.22),
+             inset 0 2px 0 rgba(255,255,255,.95),inset 0 -2px 0 rgba(0,0,0,.04)}
+.chip{position:absolute;font-size:30px;font-weight:600;padding:12px 28px;border-radius:999px;
+  background:#F3EFEA;color:var(--ink);letter-spacing:-.01em;white-space:nowrap;
+  box-shadow:0 10px 18px -8px rgba(40,25,10,.25)}
+.chip.o{background:linear-gradient(180deg,#f07947,#de5c28);color:#fff}
+.chip.blue{background:linear-gradient(180deg,#2a5bd6,#1743a6);color:#fff}
+.chip.i{background:linear-gradient(180deg,#4b45c9,#372fae);color:#fff}
+
+/* ---------- S1: shelf with real bottle photos ---------- */
+.shelf{width:990px;height:640px;padding:0;overflow:visible}
+.shelf .inner{position:absolute;inset:0;border-radius:56px;overflow:hidden;
+  background:linear-gradient(180deg,#fffdfb 0%,#f7f2ec 62%,#efe7de 100%)}
+.shelf .backwall{position:absolute;left:0;right:0;top:0;height:470px;
+  background:
+    radial-gradient(120% 90% at 50% 0%,rgba(255,255,255,.95),rgba(255,255,255,0) 60%),
+    repeating-linear-gradient(90deg,#f7f2ec 0 78px,#f1ebe3 78px 80px)}
+.shelf .top{left:44px;top:28px;z-index:5}
+.shelf .slots{position:absolute;left:56px;right:56px;top:152px;display:flex;align-items:flex-end;justify-content:space-between;height:350px;z-index:3}
+.slot{position:relative;width:318px;height:350px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
+.shot{position:relative;border-radius:26px;overflow:hidden;background:#e9e5e1;
+  box-shadow:0 26px 36px -14px rgba(40,22,8,.55),0 0 0 1px rgba(255,255,255,.6),inset 0 0 0 1px rgba(0,0,0,.06);
+  transform:perspective(900px) rotateX(1.5deg)}
+.shot img{width:100%;height:100%;object-fit:cover}
+.shot::after{content:"";position:absolute;inset:0;border-radius:26px;
+  background:linear-gradient(115deg,rgba(255,255,255,.34) 0%,rgba(255,255,255,.06) 34%,rgba(255,255,255,0) 46%,rgba(0,0,0,.10) 100%)}
+.shot.coke{width:196px;height:330px}
+.shot.coke img{object-position:50% 32%;transform:scale(1.5)}
+.shot.pepsi{width:318px;height:330px}
+.shot.pepsi img{object-position:26% 42%;transform:scale(1.28)}
+.brandplate{position:absolute;top:-6px;left:50%;transform:translateX(-50%) translateY(-100%);z-index:6;
+  background:#fff;border-radius:18px;padding:10px 22px;display:grid;place-items:center;height:62px;
+  box-shadow:0 14px 22px -10px rgba(40,22,8,.45)}
+.brandplate.coke img{height:34px}
+.brandplate.pepsi img{height:50px}
+.brandplate.pepsi{height:66px}
+.vsmed{position:absolute;left:50%;top:250px;width:104px;height:104px;margin:-52px 0 0 -52px;border-radius:50%;
+  background:linear-gradient(180deg,#f4814f,#dd5a26);color:#fff;font-weight:600;font-size:40px;display:grid;place-items:center;
+  box-shadow:0 22px 30px -8px rgba(70,30,8,.55),inset 0 2px 0 rgba(255,255,255,.35);z-index:6}
+.shelfboard{position:absolute;left:0;right:0;bottom:0;height:138px;z-index:4;
+  background:linear-gradient(180deg,#e2bd93 0%,#cf9d6c 18%,#b8834e 52%,#a06c3a 100%)}
+.shelfboard::before{content:"";position:absolute;left:0;right:0;top:0;height:14px;
+  background:linear-gradient(180deg,rgba(255,255,255,.55),rgba(255,255,255,0))}
+.shelfboard .lip{position:absolute;left:0;right:0;top:52px;height:86px;
+  background:linear-gradient(180deg,#c48f5a 0%,#ad7743 40%,#8e5e31 100%);
+  box-shadow:0 -10px 18px rgba(60,35,10,.25)}
+.tags{position:absolute;left:60px;right:60px;top:26px;display:flex;justify-content:space-between;z-index:6}
+.ptag{background:#fff;border-radius:12px;padding:8px 18px;font-size:26px;font-weight:600;color:#3a2c20;
+  box-shadow:0 8px 14px -6px rgba(40,22,8,.45)}
+.ptag small{display:block;font-weight:500;font-size:19px;color:#8c7c6d;letter-spacing:0}
+.shelf .frontglow{position:absolute;left:30px;right:30px;bottom:16px;height:40px;border-radius:20px;
+  background:radial-gradient(60% 100% at 50% 0%,rgba(255,255,255,.35),rgba(255,255,255,0));z-index:5}
+
+/* ---------- S2a: 1951 timeline ---------- */
+.tl{width:970px;height:545px;padding:56px 66px}
+.tl .logo{position:absolute;right:62px;top:58px;height:60px}
+.tl .yr{font-size:150px;font-weight:600;letter-spacing:-.045em;color:var(--indigo);line-height:1;margin-top:86px;
+  text-shadow:0 18px 30px rgba(50,40,160,.18)}
+.tl .cap{font-size:36px;font-weight:500;margin-top:8px;color:#57516c;line-height:1.3}
+.tl .cap span{display:block;font-size:27px;font-weight:500;color:#8b85a8;margin-top:6px}
+.tl .cap b{font-weight:600;color:#2f2b4a}
+.tl .rail{position:absolute;left:66px;right:66px;bottom:84px;height:10px;border-radius:8px;
+  background:linear-gradient(180deg,#e9e6f6,#ddd8f0)}
+.tl .pin{position:absolute;top:50%;width:48px;height:48px;border-radius:50%;background:linear-gradient(180deg,#f4814f,#dc5a26);
+  transform:translateY(-50%);box-shadow:0 0 0 10px #fff,0 12px 18px -6px rgba(60,30,10,.4)}
+.tl .ghost{position:absolute;top:50%;width:40px;height:40px;border-radius:50%;background:#fff;
+  border:5px dashed #bdb6df;transform:translateY(-50%)}
+.tl .tag{position:absolute;bottom:122px;font-size:28px;font-weight:600;color:#9a93cf}
+.tl .tag.one{left:66px;color:#dd5a26}
+.tl .stampcard{position:absolute;right:66px;bottom:132px;background:#f5f3ff;border-radius:18px;padding:14px 22px;
+  font-size:26px;font-weight:600;color:var(--indigo);box-shadow:0 12px 18px -10px rgba(50,40,160,.35)}
+
+/* ---------- S2b: 1960 real brand logos ---------- */
+.tiles{width:990px;height:620px;padding:56px 62px}
+.tiles .chip.blue{left:62px;top:50px}
+.tgrid{position:absolute;left:62px;right:62px;top:132px;display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.tile{height:176px;border-radius:38px;background:linear-gradient(180deg,#ffffff,#f3f6fe);
+  display:flex;align-items:center;justify-content:center;padding:26px 34px;overflow:hidden;
+  box-shadow:0 22px 30px -16px rgba(30,50,120,.35),0 0 0 2px rgba(30,70,180,.08),inset 0 2px 0 #fff}
+.tile img{height:120px;max-height:120px;max-width:100%;width:auto;object-fit:contain}
+.tile.first{box-shadow:0 24px 34px -14px rgba(30,60,170,.55),0 0 0 5px rgba(30,79,191,.9),inset 0 2px 0 #fff}
+.tiles .from{position:absolute;left:62px;bottom:44px;font-size:28px;font-weight:500;color:#7a7565}
+
+/* ---------- S3a: price card ---------- */
+.price{width:940px;height:490px;padding:56px 68px}
+.price .plogo{height:98px;margin-top:72px}
+.price .size{font-size:44px;font-weight:500;margin-top:22px;color:#6b6460}
+.price .figs{position:absolute;right:64px;top:150px;text-align:right}
+.price .was{font-size:64px;font-weight:500;color:#A8A19C;text-decoration:line-through}
+.price .now{font-size:184px;font-weight:600;color:var(--pepsib);letter-spacing:-.05em;line-height:.98;margin-top:-6px;
+  text-shadow:0 20px 30px rgba(30,70,190,.22)}
+.price .note{position:absolute;left:68px;bottom:46px;font-size:24px;font-weight:500;color:#9b948e}
+
+/* ---------- S3b: size bottles ---------- */
+.sizes{width:990px;height:650px;padding:0}
+.sizes .chip.o{left:64px;top:52px}
+.bars3{position:absolute;left:70px;right:70px;bottom:56px;height:470px;display:flex;align-items:flex-end;justify-content:space-around}
+.col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.btlwrap{position:relative;display:flex;justify-content:center}
+.btlwrap svg{display:block;filter:drop-shadow(0 20px 20px rgba(60,20,10,.28))}
+.col small{font-size:32px;font-weight:600;color:#3a3632}
+.sizes .note{position:absolute;right:64px;top:56px;font-size:26px;font-weight:500;color:#a39b94}
+
+/* ---------- S4: challengers ---------- */
+.bars5{position:relative;display:flex;align-items:flex-end;gap:28px;height:620px}
+.bars5 .chip{top:-84px;left:0;background:#fff;color:#245a48}
+.b{width:104px;border-radius:34px;
+  background:linear-gradient(90deg,#ffffff 0%,#f6f4f1 46%,#e4e0da 100%);
+  box-shadow:0 32px 40px -18px rgba(30,80,60,.42),inset 0 2px 0 #fff,inset -8px 0 14px -8px rgba(0,0,0,.10)}
+.dot{width:48px;height:72px;border-radius:24px;background:linear-gradient(180deg,#f4814f,#dc5a26);margin-bottom:-6px;
+  box-shadow:0 16px 22px -10px rgba(120,50,10,.45)}
+.vbrands{position:absolute;left:-70px;top:-190px;display:flex;align-items:center;gap:22px}
+.vtile{height:96px;border-radius:26px;background:#fff;display:grid;place-items:center;padding:0 26px;
+  box-shadow:0 22px 30px -14px rgba(20,70,50,.45),inset 0 2px 0 #fff}
+.vtile.bigi{font-size:46px;font-weight:600;letter-spacing:-.03em;color:#0d7a3b;background:linear-gradient(180deg,#ffffff,#eefaf1);padding:0 34px}
+.vtile img{height:74px;width:auto}
+.vtile:not(.bigi){padding:0 20px}
+
+/* ---------- S5: FCCPC order document ---------- */
+.doc{width:930px;height:700px;padding:0;overflow:hidden}
+.doc .top{position:absolute;left:0;right:0;top:0;height:92px;background:linear-gradient(180deg,#2f2b28,#23201e);
+  display:flex;align-items:center;justify-content:space-between;padding:0 52px;color:#fff}
+.doc .top b{font-size:34px;font-weight:600;letter-spacing:.02em}
+.doc .top span{font-size:24px;font-weight:500;color:#d8cfc6}
+.doc .body{padding:126px 56px 0}
+.doc .meta{font-size:23px;font-weight:600;color:#9C958F;letter-spacing:.01em;width:580px}
+.doc h3{font-size:44px;font-weight:600;color:#241f1c;line-height:1.18;margin-top:12px;width:560px;letter-spacing:-.02em}
+.doc .ln{height:16px;border-radius:8px;background:#ECE6E1;margin-top:18px}
+.doc .fine{margin-top:34px;font-size:132px;font-weight:600;color:#E96935;letter-spacing:-.045em;line-height:1}
+.doc .fine sub{display:block;font-size:28px;font-weight:500;color:#8b837d;letter-spacing:0;margin-top:6px}
+.doc .seal{position:absolute;right:44px;top:142px;width:196px;height:196px;border-radius:50%;
+  border:6px solid rgba(233,105,53,.9);display:grid;place-items:center;text-align:center;
+  font-size:26px;font-weight:600;line-height:1.12;color:#E96935;transform:rotate(-11deg);padding:26px;
+  background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.9),rgba(255,240,232,.65))}
+.doc .seal::before{content:"";position:absolute;inset:12px;border-radius:50%;border:2px dashed rgba(233,105,53,.6)}
+
+/* ---------- S6: verdict scorecard ---------- */
+.score{width:990px;height:650px;padding:56px 62px}
+.score .chip.i{left:62px;top:50px}
+.srow{display:flex;align-items:center;gap:28px;margin-top:44px;min-height:112px}
+.srow.first{margin-top:126px}
+.logoR{height:62px;width:auto}
+.logoB{height:76px;width:auto}
+.hatch{width:158px;height:104px;border-radius:26px;display:grid;place-items:center;flex:none;
+  font-size:56px;font-weight:600;color:#8A837C;
+  background:repeating-linear-gradient(45deg,#E6E0DA 0 10px,#F7F4F0 10px 24px);
+  box-shadow:inset 0 2px 6px rgba(0,0,0,.06)}
+.srow .big{font-size:46px;font-weight:600;color:#231f1d;letter-spacing:-.02em;line-height:1.08}
+.srow .sub{font-size:27px;font-weight:500;color:#8A837C;letter-spacing:0}
+.pill{font-size:30px;font-weight:600;padding:12px 28px;border-radius:999px;color:#fff;white-space:nowrap;
+  background:linear-gradient(180deg,#3c3835,#231f1d);box-shadow:0 12px 18px -8px rgba(0,0,0,.4)}
+.pill.red{background:linear-gradient(180deg,#dc3a41,#b21e27)}
+.pill.blue{background:linear-gradient(180deg,#2a5bd6,#1743a6)}
+.srow.pep{opacity:0}
+
+/* ---------- S7: end card ---------- */
+.s7{display:grid;place-items:center}
+.ec{position:relative;display:flex;flex-direction:column;align-items:center;text-align:center}
+.lock{position:relative;display:flex;align-items:center;gap:26px;z-index:2;animation:riseIn .6s var(--ease-out) var(--d1) both}
+.lock .lp{height:150px;width:290px;border-radius:38px;background:linear-gradient(180deg,#ffffff,#f6f1ec);display:grid;place-items:center;
+  box-shadow:0 28px 40px -18px rgba(90,40,15,.5),inset 0 2px 0 #fff}
+.lock .lp img{max-height:82px;max-width:230px;width:auto;height:auto}
+.lock .vs{width:104px;height:104px;border-radius:50%;margin:0 -20px;z-index:3;
+  background:linear-gradient(180deg,#f4814f,#dc5a26);color:#fff;font-size:38px;font-weight:600;display:grid;place-items:center;
+  box-shadow:0 18px 26px -8px rgba(90,40,15,.55),0 0 0 8px rgba(255,255,255,.85)}
+.ring{position:absolute;left:50%;top:75px;width:150px;height:150px;margin:-75px 0 0 -75px;
+  border:3px solid rgba(255,255,255,.95);border-radius:50%;opacity:0;
+  animation:ring 3.4s ease-out var(--rt) forwards}
+@keyframes ring{0%{opacity:0;transform:scale(.9)}14%{opacity:.95}100%{opacity:0;transform:scale(6.2)}}
+.ec h1{font-size:94px;font-weight:600;letter-spacing:-.032em;color:#2b2522;margin-top:52px;
+  animation:riseIn .55s var(--ease-out) var(--d2) both}
+.ec p{font-size:40px;font-weight:500;color:#5c4a40;margin-top:10px;
+  animation:riseIn .55s var(--ease-out) var(--d3) both}
+.ec .by{margin-top:36px;font-size:29px;font-weight:600;color:#2b2522;
+  animation:riseIn .55s var(--ease-out) var(--d4) both}
+@keyframes riseIn{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:none}}
+.src{position:absolute;left:0;right:0;bottom:38px;text-align:center;font-size:21px;font-weight:500;
+  color:#6a5142;opacity:0;animation:fadeIn .6s ease-out var(--d5) forwards}
+@keyframes fadeIn{to{opacity:1}}
+</style></head><body>
+
+<!-- ============ 1 hook: peach ============ -->
+<div class="sec s1" data-sec="s1">
+  <div class="line" data-phrase="p1"></div>
+  <div class="line" data-phrase="p2"></div>
+  <div class="obj" data-obj="shelf"><div class="drift"><div class="card shelf">
+    <div class="inner">
+      <div class="backwall"></div>
+      <div class="slots">
+        <div class="slot">
+          <div class="brandplate coke"><img src="assets/cocacola_logo.svg" alt="Coca-Cola"></div>
+          <div class="shot coke"><img src="assets/coke_bottle.jpg" alt="Coca-Cola glass bottle"></div>
+        </div>
+        <div class="vsmed">vs</div>
+        <div class="slot">
+          <div class="brandplate pepsi"><img src="assets/pepsi_logo.svg" alt="Pepsi"></div>
+          <div class="shot pepsi"><img src="assets/pepsi_a.jpg" alt="Pepsi glass bottle"></div>
+        </div>
+      </div>
+      <div class="shelfboard">
+        <div class="lip"></div>
+        <div class="tags">
+          <div class="ptag">nbc · from 1951<small>glass bottle, 20cl</small></div>
+          <div class="ptag">sbc · from 1960<small>glass bottle, served cold</small></div>
+        </div>
+      </div>
+      <div class="frontglow"></div>
+    </div>
+    <div class="chip o top">lagos shelf</div>
+  </div></div></div>
+</div>
+
+<!-- ============ 2a origin: indigo ============ -->
+<div class="sec s2a" data-sec="s2a">
+  <div class="line" data-phrase="p3"></div>
+  <div class="line" data-phrase="p4"></div>
+  <div class="obj" data-obj="timeline"><div class="drift"><div class="card tl">
+    <div class="chip o" style="left:66px;top:52px">coca-cola's bottler</div>
+    <img class="logo" src="assets/cocacola_logo.svg" alt="Coca-Cola">
+    <div class="yr">1951</div>
+    <div class="cap"><b>nigerian bottling company</b> (nbc)<span>incorporated 1951 · part of coca-cola hbc since 2000</span></div>
+    <div class="rail"><span class="pin" style="left:4%"></span><span class="ghost" style="left:64%"></span></div>
+    <div class="tag one">1951 · nbc</div>
+    <div class="tag" style="left:62%">1960 · who?</div>
+  </div></div></div>
+</div>
+
+<!-- ============ 2b the answer: yellow ============ -->
+<div class="sec s2b" data-sec="s2b">
+  <div class="line" data-phrase="p5"></div>
+  <div class="line" data-phrase="p6"></div>
+  <div class="obj" data-obj="tiles"><div class="drift"><div class="card tiles">
+    <div class="chip blue">seven-up bottling · operations from 1 oct 1960</div>
+    <div class="tgrid">
+      <div class="tile first"><img src="assets/pepsi_logo.svg" alt="Pepsi"></div>
+      <div class="tile"><img src="assets/7up_logo.png" alt="7Up"></div>
+      <div class="tile"><img src="assets/mirinda_logo.png" alt="Mirinda"></div>
+      <div class="tile"><img src="assets/dew_logo.png" alt="Mountain Dew"></div>
+    </div>
+    <div class="from">the pepsi portfolio in nigeria today</div>
+  </div></div></div>
+</div>
+
+<!-- ============ 3 price war: deep indigo ============ -->
+<div class="sec s3" data-sec="s3">
+  <div class="line" data-phrase="p7"></div>
+  <div class="line" data-phrase="p8"></div>
+  <div class="line" data-phrase="p9"></div>
+  <div class="obj out" data-obj="price" data-out="price"><div class="drift"><div class="card price">
+    <div class="chip blue">pepsi · 25 july 2017</div>
+    <img class="plogo" src="assets/pepsi_logo.svg" alt="Pepsi">
+    <div class="size">50cl PET bottle</div>
+    <div class="figs"><div class="was">₦120</div><div class="now">₦100</div></div>
+    <div class="note">reported retail price cut</div>
+  </div></div></div>
+  <div class="obj" data-obj="size"><div class="drift"><div class="card sizes">
+    <div class="chip o">coke answers</div>
+    <div class="note">smaller pack, same ₦100</div>
+    <div class="bars3">
+      <div class="col">
+        <div class="btlwrap">
+          <svg width="118" height="412" viewBox="0 0 120 420">
+            <defs>
+              <linearGradient id="gPale" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#f3ede8"/><stop offset=".28" stop-color="#ffffff"/>
+                <stop offset=".72" stop-color="#e4dbd3"/><stop offset="1" stop-color="#cfc4bb"/>
+              </linearGradient>
+            </defs>
+            <rect x="42" y="2" width="36" height="24" rx="7" fill="#cfc4bb"/>
+            <path d="M46 26 L74 26 L74 44 C74 58 88 70 94 90 C100 110 104 130 104 160 L104 388 C104 404 94 414 76 414 L44 414 C28 414 18 404 18 388 L18 160 C18 130 22 110 28 90 C34 70 46 58 46 44 Z" fill="url(#gPale)"/>
+            <path d="M40 26 L74 26 L74 44 C74 58 88 70 94 90 C100 110 104 130 104 160 L104 388 C104 404 94 414 76 414 L44 414 C28 414 18 404 18 388 L18 160 C18 130 22 110 28 90 C34 70 46 58 46 44 Z" fill="none" stroke="#ffffff" stroke-opacity=".7" stroke-width="2"/>
+            <rect x="16" y="170" width="88" height="104" rx="10" fill="#ffffff" fill-opacity=".92"/>
+            <text x="60" y="236" font-family="Poppins" font-size="31" font-weight="600" fill="#9a9089" text-anchor="middle" text-decoration="line-through">₦150</text>
+            <rect x="30" y="70" width="10" height="300" rx="5" fill="#ffffff" fill-opacity=".55"/>
+            <rect x="14" y="180" width="6" height="300" rx="3" fill="#000000" fill-opacity=".06"/>
+          </svg>
+        </div><small>60cl</small>
+      </div>
+      <div class="col">
+        <div class="btlwrap">
+          <svg width="104" height="348" viewBox="0 0 120 420">
+            <defs>
+              <linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#e84a50"/><stop offset=".28" stop-color="#f26a6f"/>
+                <stop offset=".62" stop-color="#c9232c"/><stop offset="1" stop-color="#941319"/>
+              </linearGradient>
+            </defs>
+            <rect x="42" y="2" width="36" height="24" rx="7" fill="#e8e4e0"/>
+            <path d="M46 26 L74 26 L74 44 C74 58 88 70 94 90 C100 110 104 130 104 160 L104 388 C104 404 94 414 76 414 L44 414 C28 414 18 404 18 388 L18 160 C18 130 22 110 28 90 C34 70 46 58 46 44 Z" fill="url(#gRed)"/>
+            <rect x="16" y="170" width="88" height="104" rx="10" fill="#ffffff"/>
+            <text x="60" y="236" font-family="Poppins" font-size="31" font-weight="600" fill="#c9232c" text-anchor="middle">₦100</text>
+            <rect x="30" y="70" width="10" height="300" rx="5" fill="#ffffff" fill-opacity=".42"/>
+          </svg>
+        </div><small>50cl</small>
+      </div>
+      <div class="col">
+        <div class="btlwrap">
+          <svg width="84" height="272" viewBox="0 0 120 420">
+            <defs>
+              <linearGradient id="gRed2" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stop-color="#e84a50"/><stop offset=".28" stop-color="#f26a6f"/>
+                <stop offset=".62" stop-color="#c9232c"/><stop offset="1" stop-color="#941319"/>
+              </linearGradient>
+            </defs>
+            <rect x="42" y="2" width="36" height="24" rx="7" fill="#e8e4e0"/>
+            <path d="M46 26 L74 26 L74 44 C74 58 88 70 94 90 C100 110 104 130 104 160 L104 388 C104 404 94 414 76 414 L44 414 C28 414 18 404 18 388 L18 160 C18 130 22 110 28 90 C34 70 46 58 46 44 Z" fill="url(#gRed2)"/>
+            <rect x="16" y="170" width="88" height="104" rx="10" fill="#ffffff"/>
+            <text x="60" y="236" font-family="Poppins" font-size="31" font-weight="600" fill="#c9232c" text-anchor="middle">₦100</text>
+            <rect x="30" y="70" width="10" height="300" rx="5" fill="#ffffff" fill-opacity=".42"/>
+          </svg>
+        </div><small>35cl</small>
+      </div>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- ============ 4 value challengers: mint ============ -->
+<div class="sec s4" data-sec="s4">
+  <div class="line" data-phrase="p10"></div>
+  <div class="line" data-phrase="p11"></div>
+  <div class="line" data-phrase="p12"></div>
+  <div class="obj" data-obj="bars"><div class="drift">
+    <div class="bars5">
+      <div class="vbrands">
+        <div class="vtile bigi">bigi</div>
+        <div class="vtile"><img src="assets/bigcola_logo.png" alt="Big Cola"></div>
+      </div>
+      <div class="chip">value colas: bigger bottle, lower price</div>
+      <div class="dot"></div>
+      <div class="b" style="height:118px"></div>
+      <div class="b" style="height:190px"></div>
+      <div class="b" style="height:272px"></div>
+      <div class="b" style="height:362px"></div>
+      <div class="b" style="height:470px"></div>
+    </div>
+  </div></div>
+</div>
+
+<!-- ============ 5 regulator: orange ============ -->
+<div class="sec s5" data-sec="s5">
+  <div class="line" data-phrase="p13"></div>
+  <div class="line" data-phrase="p14"></div>
+  <div class="line" data-phrase="p15"></div>
+  <div class="obj" data-obj="doc"><div class="drift"><div class="card doc">
+    <div class="top"><b>FCCPC</b><span>final order · 29 july 2024</span></div>
+    <div class="body">
+      <div class="meta">INVESTIGATION · COCA-COLA NIGERIA LTD &amp; NBC</div>
+      <h3>coca-cola original taste less sugar</h3>
+      <div class="ln" style="width:92%"></div>
+      <div class="ln" style="width:76%"></div>
+      <div class="ln" style="width:84%"></div>
+      <div class="fine">₦190m<sub>fine upheld on appeal, 2025 · NBC</sub></div>
+    </div>
+    <div class="seal">misleading<br>label</div>
+  </div></div></div>
+</div>
+
+<!-- ============ 6 verdict: light blue ============ -->
+<div class="sec s6" data-sec="s6">
+  <div class="line" data-phrase="p16"></div>
+  <div class="line" data-phrase="p17"></div>
+  <div class="line" data-phrase="p18"></div>
+  <div class="obj" data-obj="score"><div class="drift"><div class="card score">
+    <div class="chip i">who leads?</div>
+    <div class="srow first">
+      <img class="logoR" src="assets/cocacola_logo.svg" alt="Coca-Cola">
+      <span class="pill red">leads</span>
+      <span class="sub">euromonitor public summary</span>
+    </div>
+    <div class="srow">
+      <span class="hatch">?</span>
+      <span><span class="big">exact split</span><br><span class="sub">not public · euromonitor, fccpc</span></span>
+    </div>
+    <div class="srow pep" data-pep>
+      <img class="logoB" src="assets/pepsi_logo.svg" alt="Pepsi">
+      <span class="pill blue">still on the shelf</span>
+    </div>
+  </div></div></div>
+</div>
+
+<!-- ============ 7 end card: peach ============ -->
+<div class="sec s7" data-sec="s7">
+  <div class="ec">
+    <span class="ring" data-rt="end_icon"></span>
+    <span class="ring" data-rt="end_icon2"></span>
+    <div class="lock">
+      <div class="lp" data-end="e1"><img src="assets/cocacola_logo.svg" alt="Coca-Cola"></div>
+      <div class="vs" data-end="e1b">vs</div>
+      <div class="lp" data-end="e1"><img src="assets/pepsi_logo.svg" alt="Pepsi"></div>
+    </div>
+    <h1 data-end="e2">Coca-Cola vs Pepsi</h1>
+    <p data-end="e3">the battle for nigeria's soft drink market</p>
+    <div class="by" data-end="e4">a market investigation</div>
+  </div>
+  <div class="src" data-end="e5">sources: fccpc final order 2024 &amp; investigation report · coca-cola hbc / nbc · seven-up bottling co. · the nation 2017 · businessday 2019 &amp; 2023 · euromonitor public summary · photos: wikimedia commons (cc by / cc by-sa)</div>
+</div>
+
+<script src="timing.js"></script>
+<script>
+const T = window.TIMING;
+// section wipes
+document.querySelectorAll('.sec').forEach(s => {
+  const k = s.dataset.sec;
+  if (k === 's1') return;
+  s.style.setProperty('--at', T.wipes[k] + 's');
+});
+// phrases
+document.querySelectorAll('.line').forEach(l => {
+  const p = T.phrases[l.dataset.phrase];
+  l.style.setProperty('--out', p.out + 's');
+  p.w.forEach((w, i) => {
+    const s = document.createElement('span');
+    s.className = 'w' + (w[2] === 'k' ? ' k' : '');
+    s.textContent = w[0];
+    let css = `animation:on .30s cubic-bezier(.16,1,.3,1) ${w[1]}s forwards`;
+    if (i < p.w.length - 1) css += `,dim .45s ease-out ${p.w[i+1][1]}s forwards`;
+    s.style.cssText = css;
+    l.appendChild(s);
+  });
+});
+// objects
+document.querySelectorAll('[data-obj]').forEach(o => {
+  const k = o.dataset.obj;
+  o.style.setProperty('--in', T.obj[k] + 's');
+  if (o.dataset.out) o.style.setProperty('--outat', T.obj[k + '_out'] + 's');
+});
+// pepsi row
+const pr = document.querySelector('[data-pep]');
+pr.style.animation = `on .5s cubic-bezier(.16,1,.3,1) ${T.obj.pepsi_row}s forwards`;
+// end card
+const w7 = T.wipes.s7;
+const endT = { e1: w7 + 0.22, e1b: w7 + 0.30, e2: w7 + 0.46, e3: w7 + 0.68, e4: w7 + 0.86, e5: w7 + 1.12 };
+document.querySelectorAll('[data-end]').forEach(el => {
+  el.style.setProperty('--d1', endT.e1 + 's');
+  el.style.setProperty('--d2', endT.e2 + 's');
+  el.style.setProperty('--d3', endT.e3 + 's');
+  el.style.setProperty('--d4', endT.e4 + 's');
+  el.style.setProperty('--d5', endT.e5 + 's');
+});
+document.querySelectorAll('.ring').forEach((r, i) => {
+  r.style.setProperty('--rt', (endT.e1 + (i ? 0.55 : 0)) + 's');
+});
+</script>
+</body></html>
