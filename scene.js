@@ -949,7 +949,7 @@
           const idx = i0 + j; if (idx < 0 || idx >= len) break;
           const p = j / kn;
           const f = 44 + 34 * Math.exp(-p * 3.2);
-          d[idx] += Math.sin(j / sr * f * 6.283) * Math.exp(-p * 5.5) * .075 * strong;
+          d[idx] += Math.sin(j / sr * f * 6.283) * Math.exp(-p * 5.5) * .05 * strong;
         }
         const h0 = Math.floor((t + beat / 2) * sr), hn = Math.floor(.045 * sr);
         let lp = 0;
@@ -957,7 +957,7 @@
           const idx = h0 + j; if (idx >= len) break;
           const p = j / hn, n = Math.random() * 2 - 1;
           lp += (n - lp) * .4;
-          d[idx] += (n - lp) * Math.pow(1 - p, 3) * .022;
+          d[idx] += (n - lp) * Math.pow(1 - p, 3) * .014;
         }
         k++;
       }
@@ -970,7 +970,7 @@
         for (let j = 0; j < n; j++) {
           const idx = i0 + j; if (idx < 0 || idx >= len) continue;
           const p = j / n; v += (Math.random() * 2 - 1 - v) * .6;
-          d[idx] += v * Math.pow(Math.sin(Math.PI * p), 2) * .05;
+          d[idx] += v * Math.pow(Math.sin(Math.PI * p), 2) * .03;
         }
       }
     });
@@ -991,12 +991,12 @@
         d[idx] += v * Math.pow(Math.sin(Math.PI * p), 4) * amp;
       }
     };
-    SECTIONS.forEach((s, i) => { if (i > 0) whoosh(s.t - .48, .62, .34, 1 + i * .04); });
-    [17, 19, 26, 33, 35, 38, 41].forEach((pi, n) => { if (P[pi]) whoosh(P[pi].t - .12, .32, .2, 1 + n * .05); });
-    if (P[19]) riser(P[19].t - .8, .8, .15);
-    if (P[38]) click(P[38].t + .06, .4);
-    if (P[44]) click(P[44].t + .05, .3);
-    whoosh(END_T - .15, .7, .3, 1.2);
+    SECTIONS.forEach((s, i) => { if (i > 0) whoosh(s.t - .48, .62, .21, 1 + i * .04); });
+    [17, 19, 26, 33, 35, 38, 41].forEach((pi, n) => { if (P[pi]) whoosh(P[pi].t - .12, .32, .12, 1 + n * .05); });
+    if (P[19]) riser(P[19].t - .8, .8, .09);
+    if (P[38]) click(P[38].t + .06, .24);
+    if (P[44]) click(P[44].t + .05, .18);
+    whoosh(END_T - .15, .7, .18, 1.2);
     // fade the bed in and out
     const fin = Math.floor(.45 * sr), fout = Math.floor(1.6 * sr);
     for (let i = 0; i < fin && i < len; i++) d[i] *= i / fin;
@@ -1009,13 +1009,18 @@
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     actx = new AC();
-    master = actx.createGain(); master.gain.value = .96;
-    master.connect(actx.destination);
-    bus = actx.createMediaStreamDestination(); master.connect(bus);
+    master = actx.createGain(); master.gain.value = .9;
+    // a limiter between the mix and the speaker keeps voice + bed from clipping
+    const lim = actx.createDynamicsCompressor();
+    lim.threshold.value = -8; lim.knee.value = 8; lim.ratio.value = 6;
+    lim.attack.value = .004; lim.release.value = .18;
+    master.connect(lim);
+    lim.connect(actx.destination);
+    bus = actx.createMediaStreamDestination(); lim.connect(bus);
     voiceEl = new Audio('media/voice.mp3'); voiceEl.preload = 'auto';
     try {
       voiceSrc = actx.createMediaElementSource(voiceEl);
-      const vg = actx.createGain(); vg.gain.value = 1.0;
+      const vg = actx.createGain(); vg.gain.value = .95;
       voiceSrc.connect(vg); vg.connect(master);
     } catch (e) { /* ignore */ }
     try { sfxBuf = buildSfx(); } catch (e) { sfxBuf = null; }

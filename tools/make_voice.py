@@ -100,13 +100,35 @@ def tighten(audio, words):
     out = array.array("h")
     pos = 0
     removed = []
+    splices = []
     tot = 0
     for a, b in merged:
         out.extend(pcm[pos:a])
+        splices.append(len(out))
         tot += b - a
         removed.append((b, tot))
         pos = b
     out.extend(pcm[pos:])
+
+    # crossfade 14 ms across every splice so no cut can tick or click
+    f = int(0.014 * SR)
+    for sp in splices:
+        for k in range(f):
+            g = (k + 1) / f
+            i1 = sp - 1 - k
+            i2 = sp + k
+            if i1 >= 0:
+                out[i1] = int(out[i1] * g)
+            if i2 < len(out):
+                out[i2] = int(out[i2] * g)
+
+    # leave headroom for the sound bed: peak at -2.5 dBFS
+    peak = max((abs(v) for v in out), default=0)
+    if peak > 0:
+        gain = (32767 * 0.75) / peak
+        if gain < 1.0:
+            for i in range(len(out)):
+                out[i] = int(out[i] * gain)
 
     def shift(t):
         sample = t * SR
@@ -121,7 +143,7 @@ def tighten(audio, words):
     nw = [[round(shift(a), 3), round(shift(b), 3), w] for a, b, w in words]
     enc = subprocess.run(
         ["ffmpeg", "-v", "error", "-y", "-f", "s16le", "-ar", str(SR), "-ac", "1", "-i", "pipe:0",
-         "-codec:a", "libmp3lame", "-b:a", "64k", "-f", "mp3", "pipe:1"],
+         "-ar", "44100", "-ac", "1", "-codec:a", "libmp3lame", "-b:a", "128k", "-f", "mp3", "pipe:1"],
         input=out.tobytes(), capture_output=True)
     if enc.returncode != 0 or not enc.stdout:
         print("tighten: encode failed, keeping the original track")
