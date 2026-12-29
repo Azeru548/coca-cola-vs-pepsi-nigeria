@@ -1,0 +1,67 @@
+name: render
+
+# Records index.html in headless Chromium (the page's own Export path), then transcodes
+# the resulting WebM/MP4 to final.mp4 (1920x1080, 30 fps, H.264 + AAC) and commits it.
+
+on:
+  push:
+    paths:
+      - '.github/workflows/render.yml'
+      - 'tools/render_video.py'
+      - 'scene.js'
+      - 'index.html'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Playwright Chromium and ffmpeg
+        run: |
+          python -m pip install --quiet playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+
+      - name: Serve the project locally
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/render-server.log 2>&1 &
+          sleep 1
+          curl -fsS -o /dev/null http://127.0.0.1:8765/index.html
+
+      - name: Record the animation
+        run: |
+          mkdir -p work/video
+          python3 tools/render_video.py | tee work/video/render_report.txt
+          ls -lh work/video/export.*
+
+      - name: Transcode to MP4
+        run: |
+          SRC=$(ls work/video/export.* | head -n 1)
+          ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height -of default=noprint_wrappers=1 "$SRC"
+          ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 "$SRC" | grep -q audio
+          ffmpeg -y -v error -i "$SRC" \
+            -vf "scale=1920:1080:flags=lanczos,fps=30,format=yuv420p" \
+            -c:v libx264 -preset veryfast -crf 18 -profile:v high -level 4.1 \
+            -movflags +faststart \
+            -c:a aac -b:a 192k -ar 48000 -ac 2 \
+            final.mp4
+          ffprobe -v error -show_entries format=duration,size:stream=codec_type,codec_name,width,height,r_frame_rate -of default=noprint_wrappers=1 final.mp4
+          ffprobe -v error -select_streams a -show_entries stream=codec_type -of csv=p=0 final.mp4 | grep -q audio
+
+      - name: Commit the finished video
+        run: |
+          git config user.name "recut-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add final.mp4 work/video/render_report.txt
+          git commit -m "Add rendered final video" || echo "nothing to commit"
+          git push

@@ -1120,7 +1120,8 @@
     if (was) start().catch(() => {});
   };
   const exportMime = window.MediaRecorder && cv.captureStream
-    ? ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
+    ? ['video/webm;codecs=vp9,opus', 'video/webm;codecs=vp8,opus', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2', 'video/mp4', 'video/webm']
+      .find(m => MediaRecorder.isTypeSupported(m)) : null;
   if (saveBtn) saveBtn.hidden = !exportMime;
   if (saveBtn) saveBtn.onclick = async () => {
     if (!exportMime || starting) return;
@@ -1133,7 +1134,7 @@
       const stream = cv.captureStream(30);
       stream.addTrack(bus.stream.getAudioTracks()[0]);
       chunks = [];
-      rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 9000000 });
+      rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 9000000, audioBitsPerSecond: 192000 });
       rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
       rec.onstop = () => {
         stream.getTracks().forEach(t => t.stop());
@@ -1178,6 +1179,7 @@
       if (statusEl) statusEl.textContent = 'Narration could not be loaded. Check your connection and try again.';
     }
     if (playBtn) playBtn.disabled = false;
+    if (saveBtn) saveBtn.disabled = !exportMime;
   }
 
   window.sceneFrame = frame;
