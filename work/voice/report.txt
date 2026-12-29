@@ -1,21 +1,21 @@
 voice: en-NG-AbeoNeural (+4%)
-processing: none; original continuous MP3 stream
+processing: silence-only pause trim, 8 ms edge fades, native 24 kHz, 96k MP3
 words: 358
-speech length: 140.52 s
-pace: 2.55 words/s
-first word at 0.10 s
-longest pause: 0.99 s
+speech length: 120.40 s
+pace: 2.97 words/s
+first word at 0.05 s
+longest pause: 0.35 s
 
 longest pauses between words:
-  0.99 s  (136.19 -> 137.18)
-  0.95 s  (115.20 -> 116.15)
-  0.95 s  (6.23 -> 7.18)
-  0.95 s  (138.25 -> 139.19)
-  0.94 s  (131.54 -> 132.48)
-  0.94 s  (134.21 -> 135.14)
-  0.94 s  (125.40 -> 126.33)
-  0.94 s  (21.11 -> 22.04)
-  0.93 s  (121.33 -> 122.26)
-  0.93 s  (70.86 -> 71.79)
-  0.93 s  (36.49 -> 37.42)
-  0.92 s  (48.59 -> 49.52)
+  0.35 s  (79.50 -> 79.85)
+  0.33 s  (55.75 -> 56.08)
+  0.32 s  (104.97 -> 105.29)
+  0.32 s  (101.70 -> 102.02)
+  0.32 s  (100.06 -> 100.38)
+  0.32 s  (96.98 -> 97.30)
+  0.32 s  (86.54 -> 86.86)
+  0.32 s  (84.80 -> 85.12)
+  0.32 s  (82.80 -> 83.12)
+  0.32 s  (74.73 -> 75.05)
+  0.32 s  (71.06 -> 71.38)
+  0.32 s  (67.81 -> 68.14)
