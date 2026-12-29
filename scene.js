@@ -923,7 +923,9 @@
   }
 
   // ---------------------------------------------------------------- sound: bed, whooshes, ticks under the voice
-  let actx = null, master = null, bus = null, voiceEl = null, voiceSrc = null, sfxBuf = null, sfxNode = null;
+  let actx = null, master = null, bus = null, voiceBus = null, sfxBus = null;
+  let voiceBuf = null, voiceNode = null, sfxBuf = null, sfxNode = null;
+  let encodedVoice = null, audioPromise = null;
 
   function buildSfx() {
     const sr = actx.sampleRate, len = Math.ceil((TOTAL + .8) * sr);
@@ -978,7 +980,7 @@
       const i0 = Math.floor(at * sr), n = Math.floor(dur * sr);
       for (let j = 0; j < n; j++) {
         const idx = i0 + j; if (idx < 0 || idx >= len) continue;
-        const p = j / n, env = p * p * (1 - p * .35);
+        const p = j / n, env = Math.pow(Math.sin(Math.PI * p), 2) * p;
         d[idx] += Math.sin(j / sr * (150 + 620 * p * p) * 6.283) * env * amp;
       }
     };
@@ -1007,98 +1009,150 @@
   function ensureAudio() {
     if (actx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return;
+    if (!AC) throw new Error('This browser does not support Web Audio.');
     actx = new AC();
-    master = actx.createGain(); master.gain.value = .9;
-    // a limiter between the mix and the speaker keeps voice + bed from clipping
-    const lim = actx.createDynamicsCompressor();
-    lim.threshold.value = -8; lim.knee.value = 8; lim.ratio.value = 6;
-    lim.attack.value = .004; lim.release.value = .18;
-    master.connect(lim);
-    lim.connect(actx.destination);
-    bus = actx.createMediaStreamDestination(); lim.connect(bus);
-    voiceEl = new Audio('media/voice.mp3'); voiceEl.preload = 'auto';
-    try {
-      voiceSrc = actx.createMediaElementSource(voiceEl);
-      const vg = actx.createGain(); vg.gain.value = .95;
-      voiceSrc.connect(vg); vg.connect(master);
-    } catch (e) { /* ignore */ }
-    try { sfxBuf = buildSfx(); } catch (e) { sfxBuf = null; }
+    // No compressor or limiter: conservative bus gains preserve the narration exactly.
+    master = actx.createGain(); master.gain.value = .85;
+    voiceBus = actx.createGain(); voiceBus.gain.value = .96;
+    sfxBus = actx.createGain(); sfxBus.gain.value = .5;
+    voiceBus.connect(master); sfxBus.connect(master);
+    master.connect(actx.destination);
+    bus = actx.createMediaStreamDestination(); master.connect(bus);
+    actx.onstatechange = () => {
+      if (actx.state === 'running' || starting || !playing) return;
+      // Mobile browsers may interrupt audio. Never leave a frozen canvas labelled Pause.
+      playing = false; cancelAnimationFrame(raf); stopSfx(); stopVoice();
+      playBtn.textContent = 'Play';
+      if (statusEl) statusEl.textContent = 'Your browser paused the audio. Tap Play to resume.';
+      if (rec && rec.state === 'recording') rec.stop();
+    };
   }
-  function stopSfx() { if (sfxNode) { try { sfxNode.stop(); } catch (e) {} sfxNode = null; } }
+
+  async function prefetchVoice() {
+    if (encodedVoice) return;
+    if (audioPromise) return audioPromise;
+    audioPromise = fetch('media/voice.mp3', { cache: 'no-store' })
+      .then(res => {
+        if (!res.ok) throw new Error('Narration request failed (' + res.status + ').');
+        return res.arrayBuffer();
+      })
+      .then(data => { encodedVoice = data; })
+      .catch(e => { audioPromise = null; throw e; });
+    return audioPromise;
+  }
+
+  async function prepareAudio() {
+    ensureAudio();
+    if (voiceBuf && sfxBuf) return;
+    await prefetchVoice();
+    // decodeAudioData detaches its input, so retain a pristine copy for retries/exports.
+    voiceBuf = await new Promise((resolve, reject) => actx.decodeAudioData(encodedVoice.slice(0), resolve, reject));
+    sfxBuf = buildSfx();
+  }
+
+  function stopSfx() {
+    if (sfxNode) { try { sfxNode.stop(); } catch (e) {} sfxNode = null; }
+  }
+  function stopVoice() {
+    if (voiceNode) { try { voiceNode.stop(); } catch (e) {} voiceNode = null; }
+  }
 
   // ---------------------------------------------------------------- player
   const playBtn = $('play'), bar = $('bar'), saveBtn = $('save'), clockEl = $('clock'), statusEl = $('status'), dl = $('link');
-  let playing = false, offset = 0, origin = 0, raf = 0, rec = null, chunks = [], mime = null;
+  let playing = false, starting = false, offset = 0, origin = 0, raf = 0, rec = null, chunks = [], mime = null;
 
   const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
   function show(t) { frame(t); if (bar) bar.value = t; if (clockEl) clockEl.value = fmt(t); }
 
-  function start() {
-    if (offset >= TOTAL - .05) offset = 0;
-    ensureAudio();
-    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
-    playing = true; playBtn.textContent = 'Pause';
-    origin = performance.now() / 1000 - offset;
-    if (actx && sfxBuf) {
-      try { stopSfx(); sfxNode = actx.createBufferSource(); sfxNode.buffer = sfxBuf; sfxNode.connect(master); sfxNode.start(0, Math.min(offset, sfxBuf.duration - .02)); } catch (e) {}
+  async function start() {
+    if (playing || starting) return;
+    starting = true;
+    try {
+      if (offset >= TOTAL - .05) offset = 0;
+      ensureAudio();
+      if (actx.state !== 'running') await actx.resume();
+      await prepareAudio();
+      if (actx.state !== 'running') throw new Error('Your browser blocked the audio. Tap Play again.');
+      stopSfx(); stopVoice();
+      playing = true; playBtn.textContent = 'Pause';
+      if (statusEl && (!rec || rec.state !== 'recording')) statusEl.textContent = '';
+      // The audio clock drives the pictures; the voice is never sought to correct drift.
+      origin = actx.currentTime - offset;
+      if (sfxBuf) {
+        sfxNode = actx.createBufferSource(); sfxNode.buffer = sfxBuf; sfxNode.connect(sfxBus);
+        sfxNode.start(0, Math.min(offset, Math.max(0, sfxBuf.duration - .02)));
+      }
+      if (voiceBuf && offset < voiceBuf.duration - .02) {
+        voiceNode = actx.createBufferSource(); voiceNode.buffer = voiceBuf; voiceNode.connect(voiceBus);
+        voiceNode.start(0, offset);
+      }
+      tick();
+    } catch (e) {
+      playing = false; playBtn.textContent = 'Play';
+      if (statusEl) statusEl.textContent = actx.state !== 'running'
+        ? 'Your browser blocked the audio. Tap Play again.'
+        : 'Narration could not be loaded. Check your connection and try again.';
+      throw e;
+    } finally {
+      starting = false;
     }
-    if (voiceEl) {
-      try { if (isFinite(voiceEl.duration)) voiceEl.currentTime = Math.min(offset, voiceEl.duration - .05); else voiceEl.currentTime = offset; voiceEl.play().catch(() => {}); } catch (e) {}
-    }
-    tick();
   }
   function stop() {
     if (!playing) return;
-    playing = false; cancelAnimationFrame(raf); stopSfx();
-    if (voiceEl) { try { voiceEl.pause(); } catch (e) {} }
+    playing = false; cancelAnimationFrame(raf); stopSfx(); stopVoice();
     playBtn.textContent = offset >= TOTAL - .05 ? 'Replay' : 'Play';
     if (rec && rec.state === 'recording') rec.stop();
   }
   function tick() {
     if (!playing) return;
-    offset = Math.min(TOTAL, performance.now() / 1000 - origin);
-    if (voiceEl && !voiceEl.paused && isFinite(voiceEl.currentTime) && Math.abs(voiceEl.currentTime - offset) > .28) {
-      try { voiceEl.currentTime = Math.min(offset, (voiceEl.duration || TOTAL) - .05); } catch (e) {}
-    }
+    const now = actx ? actx.currentTime : performance.now() / 1000;
+    offset = Math.min(TOTAL, now - origin);
     show(offset);
     if (offset >= TOTAL) { stop(); return; }
     raf = requestAnimationFrame(tick);
   }
 
-  playBtn.onclick = () => { if (playing) stop(); else start(); };
+  playBtn.onclick = () => { if (playing) stop(); else start().catch(() => {}); };
   bar.oninput = () => {
-    const was = playing; if (was) { playing = false; cancelAnimationFrame(raf); stopSfx(); if (voiceEl) voiceEl.pause(); }
+    const was = playing;
+    if (was) { playing = false; cancelAnimationFrame(raf); stopSfx(); stopVoice(); }
     offset = +bar.value; show(offset);
-    if (was) start();
+    if (was) start().catch(() => {});
   };
   const exportMime = window.MediaRecorder && cv.captureStream
     ? ['video/mp4', 'video/webm;codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m)) : null;
   if (saveBtn) saveBtn.hidden = !exportMime;
-  if (saveBtn) saveBtn.onclick = () => {
-    if (!exportMime) return;
-    stop(); offset = 0; show(0); ensureAudio();
-    if (actx && actx.state === 'suspended') actx.resume().catch(() => {});
-    const stream = cv.captureStream(30);
-    try { stream.addTrack(bus.stream.getAudioTracks()[0]); } catch (e) {}
-    chunks = [];
-    rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 9000000 });
-    rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = () => {
-      stream.getVideoTracks().forEach(t => t.stop());
-      playBtn.disabled = bar.disabled = saveBtn.disabled = false;
-      if (statusEl) statusEl.textContent = '';
-      if (dl) {
-        if (dl.href) URL.revokeObjectURL(dl.href);
-        dl.href = URL.createObjectURL(new Blob(chunks, { type: exportMime }));
-        dl.download = 'coca-cola-vs-pepsi-nigeria.' + (exportMime.includes('mp4') ? 'mp4' : 'webm');
-        dl.hidden = false;
-      }
-    };
-    rec.start();
+  if (saveBtn) saveBtn.onclick = async () => {
+    if (!exportMime || starting) return;
+    stop(); offset = 0; show(0);
     playBtn.disabled = bar.disabled = saveBtn.disabled = true;
-    if (statusEl) statusEl.textContent = 'Recording · keep this screen open for ' + Math.round(TOTAL) + ' seconds';
-    start();
+    try {
+      ensureAudio();
+      if (actx.state !== 'running') await actx.resume();
+      await prepareAudio();
+      const stream = cv.captureStream(30);
+      stream.addTrack(bus.stream.getAudioTracks()[0]);
+      chunks = [];
+      rec = new MediaRecorder(stream, { mimeType: exportMime, videoBitsPerSecond: 9000000 });
+      rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      rec.onstop = () => {
+        stream.getTracks().forEach(t => t.stop());
+        playBtn.disabled = bar.disabled = saveBtn.disabled = false;
+        if (statusEl) statusEl.textContent = '';
+        if (dl) {
+          if (dl.href) URL.revokeObjectURL(dl.href);
+          dl.href = URL.createObjectURL(new Blob(chunks, { type: exportMime }));
+          dl.download = 'coca-cola-vs-pepsi-nigeria.' + (exportMime.includes('mp4') ? 'mp4' : 'webm');
+          dl.hidden = false;
+        }
+      };
+      rec.start();
+      if (statusEl) statusEl.textContent = 'Recording · keep this screen open for ' + Math.round(TOTAL) + ' seconds';
+      await start();
+    } catch (e) {
+      if (rec && rec.state === 'recording') rec.stop();
+      playBtn.disabled = bar.disabled = saveBtn.disabled = false;
+    }
   };
 
   // ---------------------------------------------------------------- boot
@@ -1116,8 +1170,14 @@
     if (!ok) estimateTimeline();
     await Promise.all(Object.values(I).map(im => im.decode ? im.decode().catch(() => {}) : Promise.resolve()));
     show(Math.max(0, P[0].t));
+    if (statusEl) statusEl.textContent = 'Loading narration…';
+    try {
+      await prefetchVoice();
+      if (statusEl) statusEl.textContent = '';
+    } catch (e) {
+      if (statusEl) statusEl.textContent = 'Narration could not be loaded. Check your connection and try again.';
+    }
     if (playBtn) playBtn.disabled = false;
-    if (statusEl) statusEl.textContent = '';
   }
 
   window.sceneFrame = frame;
